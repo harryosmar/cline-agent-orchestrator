@@ -1,0 +1,10 @@
+[
+  {
+    "session_id": "s-template",
+    "feature_id": "feat-example",
+    "owner": "engineer-fe",
+    "branch": "feat/example",
+    "path": "../worktrees/feat-example",
+    "status": "active"
+  }
+]

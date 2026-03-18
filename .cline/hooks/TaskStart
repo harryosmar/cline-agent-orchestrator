@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+import json
+import os
+import sys
+
+REQUIRES = {
+    "implement_be": ["technical_plan.md", "design_system_notes.md"],
+    "implement_fe": ["technical_plan.md", "design_system_notes.md", "be/changed_files.json"],
+    "qa_validation": ["be/changed_files.json", "fe/changed_files.json"],
+    "pr_review": ["qa_report.json", "qa_assertions.md"],
+}
+
+
+def load_payload():
+    return json.loads(sys.stdin.read() or "{}")
+
+
+def get_task(payload):
+    if isinstance(payload, dict):
+        return (
+            payload.get("taskStart", {}).get("task")
+            or payload.get("task", "")
+            or payload.get("task_start", {}).get("task", "")
+        )
+    return ""
+
+
+def main():
+    payload = load_payload()
+    task = get_task(payload)
+    required = REQUIRES.get(task, [])
+
+    missing = [path for path in required if not os.path.exists(path)]
+    response = {"cancel": False, "contextModification": "", "errorMessage": ""}
+
+    if missing:
+        response["cancel"] = True
+        response["errorMessage"] = (
+            f"TaskStart blocked: missing prerequisite artifacts: {', '.join(missing)}"
+        )
+
+    print(json.dumps(response))
+
+
+if __name__ == "__main__":
+    main()

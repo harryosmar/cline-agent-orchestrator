@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+import datetime
+import json
+import os
+import sys
+
+STATE_FILE = ".cline-state/session.json"
+
+
+def load_payload():
+    return json.loads(sys.stdin.read() or "{}")
+
+
+def main():
+    payload = load_payload()
+    task_resume = payload.get("taskResume", payload)
+    if not isinstance(task_resume, dict):
+        task_resume = {}
+
+    session = task_resume.get("session", payload.get("session", {}))
+    if not isinstance(session, dict) or not os.path.exists(STATE_FILE):
+        print(
+            json.dumps(
+                {
+                    "cancel": False,
+                    "contextModification": "",
+                    "errorMessage": "",
+                }
+            )
+        )
+        return
+
+    session["status"] = "running"
+    session["resumed_at"] = datetime.datetime.utcnow().isoformat() + "Z"
+
+    with open(STATE_FILE, "w") as handle:
+        json.dump(session, handle, indent=2)
+
+    print(
+        json.dumps(
+            {
+                "cancel": False,
+                "contextModification": "",
+                "errorMessage": "",
+            }
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

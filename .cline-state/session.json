@@ -1,0 +1,18 @@
+{
+  "session_id": "s-template",
+  "status": "running",
+  "current_step": "intake",
+  "task_graph": {
+    "intake": "pending",
+    "technical_plan": "pending",
+    "design_package": "pending",
+    "implement_be": "pending",
+    "implement_fe": "pending",
+    "qa_validation": "pending",
+    "pr_review": "pending",
+    "await_merge": "pending"
+  },
+  "handoff_queue": [],
+  "worktree_map": {},
+  "artifacts": []
+}
